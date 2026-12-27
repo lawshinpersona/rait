@@ -22,9 +22,15 @@ jobs:
     permissions: {}
     secrets: inherit
 
+  test:
+    name: Run Tests
+    uses: ./.github/workflows/reusable-test.yml
+    permissions: {}
+    secrets: inherit
+
   build:
     name: Build XPI Package
-    needs: lint # Ensure lint passes before building
+    needs: [lint, test] # Ensure lint and tests pass before building
     uses: ./.github/workflows/reusable-build.yml # Use local reusable workflow
     permissions: {}
     secrets: inherit

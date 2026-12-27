@@ -13,9 +13,9 @@ package.json: manifest.json
 	jq --arg new_version "$(VERSION)" '.version = $$new_version' $@ > $@.tmp && mv $@.tmp $@
 
 # Phony targets (commands, not files)
-.PHONY: all xpi lint clean-tag release
+.PHONY: all xpi lint test clean-tag release
 
-all: lint
+all: lint test
 xpi: ReplaceAllInTabs-${VERSION}.xpi
 
 # Build the XPI package
@@ -28,6 +28,13 @@ lint: package.json
 	npm install
 	@echo "Running linter..."
 	npm run lint
+
+# Run unit tests (depends on package.json being up-to-date)
+test: package.json
+	@echo "Installing Node dependencies (if needed)..."
+	npm install
+	@echo "Running tests..."
+	npm test
 
 # Clean tag (depends on package.json being up-to-date)
 clean-tag: package.json

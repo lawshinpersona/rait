@@ -14,4 +14,10 @@ export default [
       "no-unused-vars": ["error", { args: "after-used", argsIgnorePattern: "^_", varsIgnorePattern: "^_", caughtErrorsIgnorePattern: "^_" }],
     },
   },
+  {
+    files: ["test/**/*.js"],
+    languageOptions: {
+      globals: { ...globals.node },
+    },
+  },
 ];
