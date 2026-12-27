@@ -1,7 +1,45 @@
+const menuId = "replace-all-in-tabs";
 browser.contextMenus.create({
-    id: "replace-all-in-tabs",
+    id: menuId,
     title: "Replace All In Tabs",
-    contexts: ["bookmark"]
+    contexts: ["bookmark"],
+    visible: false
+});
+
+// Firefox uses the same context for folders, individual bookmarks and separators.
+let menuInstanceId = 0;
+let shownVisible = false;
+
+async function setMenuVisible(visible, instanceId) {
+    if (instanceId !== menuInstanceId) return false;
+    shownVisible = visible;
+    await browser.contextMenus.update(menuId, { visible });
+    if (instanceId !== menuInstanceId) {
+        await browser.contextMenus.update(menuId, { visible: shownVisible });
+        return false;
+    }
+    return true;
+}
+
+browser.contextMenus.onShown.addListener(async ({ bookmarkId }) => {
+    const instanceId = ++menuInstanceId;
+    if (!await setMenuVisible(false, instanceId) || !bookmarkId) return;
+
+    // The bookmark or the menu may be gone by the time the lookup finishes.
+    const [node] = await browser.bookmarks.get(bookmarkId).catch(() => []);
+    if (instanceId !== menuInstanceId || node?.type !== "folder") return;
+    if (!await setMenuVisible(true, instanceId)) return;
+
+    await browser.contextMenus.refresh();
+    if (instanceId !== menuInstanceId) {
+        await browser.contextMenus.update(menuId, { visible: shownVisible });
+    }
+});
+
+browser.contextMenus.onHidden.addListener(() => {
+    menuInstanceId++;
+    shownVisible = false;
+    return browser.contextMenus.update(menuId, { visible: false });
 });
 
 // Default options (used if storage is unset)
@@ -92,6 +130,9 @@ async function updateAndRemoveOldTabs(originalTabs, bookmarks, recurseTasks, upd
     try {
         await Promise.all(recurseTasks);
         const arrayOfResults = await Promise.all(updateTasks);
+
+        // Never close existing tabs when there was nothing to open.
+        if (arrayOfResults.length === 0) return;
 
         let okResults = arrayOfResults.filter(v => v.ok);
         let successfulTabIds = new Set(okResults.map(res => res.tab.id));
@@ -224,11 +265,8 @@ async function replaceAllInTabs(id) {
     }
 }
 
-browser.contextMenus.onClicked.addListener((info, _tab) => {
-  // The 'tab' parameter provided by the API is not used in this listener.
-  switch (info.menuItemId) {
-    case "replace-all-in-tabs":
-	replaceAllInTabs(info.bookmarkId);
-	break;
-  }
+browser.contextMenus.onClicked.addListener(async ({ menuItemId, bookmarkId }) => {
+    if (menuItemId !== menuId || !bookmarkId) return;
+    const [node] = await browser.bookmarks.get(bookmarkId).catch(() => []);
+    if (node?.type === "folder") return replaceAllInTabs(bookmarkId);
 });
