@@ -23,13 +23,6 @@ export function loadExtension(opts = {}) {
     const browser = {
         contextMenus: {
             create: props => Object.assign(menu, props),
-            update: async (_id, props) => {
-                if (opts.beforeUpdate) await opts.beforeUpdate(props);
-                Object.assign(menu, props);
-            },
-            refresh: async () => { menu.refreshed = menu.visible; },
-            onShown: { addListener: fn => { events.show = fn; } },
-            onHidden: { addListener: fn => { events.hide = fn; } },
             onClicked: { addListener: fn => { events.click = fn; } }
         },
         bookmarks: {
@@ -63,20 +56,4 @@ export function loadExtension(opts = {}) {
     };
     runInNewContext(source, { browser, console });
     return { menu, events, bookmarks: browser.bookmarks, updated, created, removed, children };
-}
-
-export function deferred() {
-    let resolve;
-    const promise = new Promise(done => { resolve = done; });
-    return { promise, resolve };
-}
-
-export function stallGet(bookmarks) {
-    const lookup = deferred();
-    const started = deferred();
-    bookmarks.get = () => {
-        started.resolve();
-        return lookup.promise;
-    };
-    return { lookup, started };
 }
