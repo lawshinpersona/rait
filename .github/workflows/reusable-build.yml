@@ -28,6 +28,9 @@ jobs:
         # Assuming 'make' creates the XPI in the root directory
         run: make xpi
 
+      - name: Check version files are in sync
+        run: git diff --exit-code -- manifest.json package.json package-lock.json
+
       - name: Find XPI file path
         id: find_xpi
         run: |

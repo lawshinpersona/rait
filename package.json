@@ -1,6 +1,6 @@
 {
   "name": "rait",
-  "_comment_version": "NOTE: Version is automatically synced from manifest.json by 'make'. Edit manifest.json instead.",
+  "_comment_version": "NOTE: make copies version from manifest.json. See RELEASE.md.",
   "version": "1.1.4",
   "description": "Replace All in Tabs Firefox Extension",
   "private": true,

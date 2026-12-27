@@ -1,3 +1,4 @@
+/.cursor/
 *.xpi
 .*.swp
 /node_modules

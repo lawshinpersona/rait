@@ -3,13 +3,10 @@ name: Build and Release XPI
 # Controls when the action will run.
 on:
   push:
-    branches: [ main ] # Or your default branch
+    branches: [ master ]
     tags:
-      - 'v*.*.*' # Trigger on version tags like v1.0.0
-  pull_request:
-    branches: [ main ] # Or your default branch
-    types: [ opened, synchronize ] # Trigger on PR open/update
-  workflow_dispatch: # Allows manual triggering
+      - 'v*.*.*'
+  workflow_dispatch:
 
 # Need write permission for contents to create releases
 permissions:
@@ -38,6 +35,7 @@ jobs:
 
   create_release:
     name: Create GitHub Release
+    if: github.ref_type == 'tag'
     needs: build # Wait for the build job (which calls reusable-build) to succeed
     runs-on: ubuntu-latest
     steps:
